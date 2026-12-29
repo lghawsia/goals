@@ -80,7 +80,7 @@ document.addEventListener('input',e=>{if(e.target.id=='sl'){cancelAnimationFrame
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)render()});
 let meta={},busy=false,timer;try{meta=JSON.parse(localStorage.getItem('sync'))||{}}catch(e){}
 meta.url = meta.url || 'https://script.google.com/macros/s/AKfycbySLkJRFZcX9j_iUJSN_li00deiiQ6oVfwZDb-WwORIVdUQmVmBptCZDtN3Mw8SaXqAiQ/exec';
-const keep=()=>{try{localStorage.setItem('sync',JSON.stringify(meta))}catch(e){}};
+const keep=()=>{try{const {key,...m}=meta;localStorage.setItem('sync',JSON.stringify(m))}catch(e){}};
 function save(user=true){if(user){meta.dirty=true;meta.n=(meta.n||0)+1;keep();clearTimeout(timer);timer=setTimeout(sync,1500)}return put()}
 function bar(text,clash){$('#sync').innerHTML=`<p role="status">${esc(text)}</p>`+(clash?'<div class="row"><button data-s="theirs">Use online copy</button><button data-s="mine">Keep this device’s copy</button></div>':'')+`<details><summary>Google Sheets connection</summary><div class="row"><input type="text" id="url" placeholder="Apps Script web app URL" value="${esc(meta.url||'')}"><input type="password" id="key" placeholder="Passphrase" value="${esc(meta.key||'')}"><button data-s="connect">Connect</button></div></details>`}
 async function call(body){const r=await fetch(meta.url,{method:'POST',body:JSON.stringify({key:meta.key,...body})}),j=await r.json();if(j.error)throw Error(j.error);return j}
@@ -91,5 +91,7 @@ else if(meta.dirty||!r.data){const n=meta.n,w=await call({data:JSON.stringify(S)
 bar('Saved online at '+new Date().toLocaleTimeString())}catch(e){bar('Not saved online ('+e.message+'). Saved on this device; will retry when you reopen or change something.')}finally{busy=false;keep()}}
 document.addEventListener('click',e=>{const a=e.target.dataset.s;if(!a)return;if(a=='connect'){meta={url:$('#url').value.trim(),key:$('#key').value,base:0,n:0,dirty:S.goals.some(g=>g.xp>0||g.prog.length||Object.keys(g.photos).length)}}if(a=='theirs'){meta.dirty=false;meta.base=-1}if(a=='mine'){meta.dirty=true;meta.base=meta.clash}keep();bar('Syncing…');sync()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync);
+meta.key=(prompt('Enter your passphrase to sync')||'').trim();
+keep();
 load();
 </script></body></html>
