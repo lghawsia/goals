@@ -78,7 +78,7 @@ if(t.id=='file'){const f=t.files[0];t.value='';if(!f)return;try{if(pick=='restor
 if(!t.dataset.k)return;const path=t.dataset.k.split('.'),key=path.pop(),o=path.reduce((o,p)=>o[p],S.goals[tab]),was=o[key];o[key]=t.type=='checkbox'?t.checked:t.type=='number'?Math.max(1,+t.value||1):t.value;if(key=='ok'&&was!=o[key])S.goals[tab].xp=Math.max(0,S.goals[tab].xp+(o[key]?5:-5));await save();if(key!='t')render()});
 document.addEventListener('input',e=>{if(e.target.id=='sl'){cancelAnimationFrame(raf);$('#big').innerHTML=draw(tab,e.target.value/100)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)render()});
-let meta={},busy=false,timer;try{meta=JSON.parse(localStorage.getItem('sync'))||{}}catch(e){}
+meta.url = meta.url || 'PASTE_YOUR_APPS_SCRIPT_URL';
 const keep=()=>{try{localStorage.setItem('sync',JSON.stringify(meta))}catch(e){}};
 function save(user=true){if(user){meta.dirty=true;meta.n=(meta.n||0)+1;keep();clearTimeout(timer);timer=setTimeout(sync,1500)}return put()}
 function bar(text,clash){$('#sync').innerHTML=`<p role="status">${esc(text)}</p>`+(clash?'<div class="row"><button data-s="theirs">Use online copy</button><button data-s="mine">Keep this device’s copy</button></div>':'')+`<details><summary>Google Sheets connection</summary><div class="row"><input type="text" id="url" placeholder="Apps Script web app URL" value="${esc(meta.url||'')}"><input type="password" id="key" placeholder="Passphrase" value="${esc(meta.key||'')}"><button data-s="connect">Connect</button></div></details>`}
